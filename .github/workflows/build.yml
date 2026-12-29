@@ -5,6 +5,9 @@ on:
     branches: [ "main" ]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -18,6 +21,7 @@ jobs:
 
       - name: Verify Android SDK
         run: |
+          set -e
           export ANDROID_SDK_ROOT="${ANDROID_SDK_ROOT:-$ANDROID_HOME}"
           if [ -d "$ANDROID_SDK_ROOT/cmdline-tools/latest/bin" ]; then
             yes | "$ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" --sdk_root="$ANDROID_SDK_ROOT" --licenses >/dev/null || true
@@ -27,6 +31,7 @@ jobs:
 
       - name: Generate Stick Remote project
         run: |
+          set -e
           mkdir -p app/src/main/java/com/stickremote/app app/src/main/res/layout app/src/main/res/drawable app/src/main/res/values
 
           cat << 'EOF' > settings.gradle.kts
@@ -196,37 +201,14 @@ jobs:
                   android:orientation="vertical"
                   android:padding="14dp">
 
-                  <LinearLayout
+                  <TextView
                       android:layout_width="match_parent"
                       android:layout_height="44dp"
-                      android:gravity="center_vertical"
-                      android:orientation="horizontal">
-
-                      <TextView
-                          android:layout_width="0dp"
-                          android:layout_height="wrap_content"
-                          android:layout_weight="1"
-                          android:gravity="center"
-                          android:text="ستيك ريموت"
-                          android:textColor="#FFFFFF"
-                          android:textSize="15sp"
-                          android:textStyle="bold" />
-
-                      <ImageButton
-                          android:id="@+id/btnSettings"
-                          android:layout_width="40dp"
-                          android:layout_height="40dp"
-                          android:background="?attr/selectableItemBackgroundBorderless"
-                          android:contentDescription="الإعدادات"
-                          android:src="@android:drawable/ic_menu_preferences"
-                          app:tint="#B8C4D9" />
-                  </LinearLayout>
-
-                  <View
-                      android:layout_width="match_parent"
-                      android:layout_height="2dp"
-                      android:layout_marginBottom="10dp"
-                      android:background="#18E07A" />
+                      android:gravity="center"
+                      android:text="ستيك ريموت • Q9 MAX 5G"
+                      android:textColor="#FFFFFF"
+                      android:textSize="15sp"
+                      android:textStyle="bold" />
 
                   <LinearLayout
                       android:layout_width="match_parent"
@@ -242,7 +224,6 @@ jobs:
                           android:orientation="horizontal">
 
                           <View
-                              android:id="@+id/statusDot"
                               android:layout_width="10dp"
                               android:layout_height="10dp"
                               android:layout_marginEnd="8dp"
@@ -323,4 +304,225 @@ jobs:
                           <androidx.appcompat.widget.AppCompatButton
                               android:id="@+id/btnOk"
                               android:layout_width="84dp"
-                              android:layout_height="84
+                              android:layout_height="84dp"
+                              android:layout_gravity="center"
+                              android:background="@drawable/bg_ok"
+                              android:text="OK"
+                              android:textColor="#E6F4FF"
+                              android:textSize="18sp"
+                              android:textStyle="bold" />
+                      </FrameLayout>
+
+                      <TextView
+                          android:id="@+id/touchpadView"
+                          android:layout_width="match_parent"
+                          android:layout_height="150dp"
+                          android:layout_marginBottom="12dp"
+                          android:background="@drawable/bg_key_btn"
+                          android:gravity="center"
+                          android:text="مساحة الماوس — اسحب للتحريك"
+                          android:textColor="#8FA3C2"
+                          android:textSize="13sp"
+                          android:visibility="gone" />
+
+                      <LinearLayout
+                          android:layout_width="match_parent"
+                          android:layout_height="42dp"
+                          android:layout_marginBottom="10dp"
+                          android:orientation="horizontal">
+
+                          <androidx.appcompat.widget.AppCompatButton
+                              android:id="@+id/modeTouch"
+                              android:layout_width="0dp"
+                              android:layout_height="match_parent"
+                              android:layout_marginEnd="4dp"
+                              android:layout_weight="1"
+                              android:background="@drawable/bg_mode_off"
+                              android:text="TOUCH"
+                              android:textColor="#DCE6F5"
+                              android:textSize="12sp"
+                              android:textStyle="bold" />
+
+                          <androidx.appcompat.widget.AppCompatButton
+                              android:id="@+id/modeArrows"
+                              android:layout_width="0dp"
+                              android:layout_height="match_parent"
+                              android:layout_marginHorizontal="4dp"
+                              android:layout_weight="1"
+                              android:background="@drawable/bg_mode_on"
+                              android:text="ARROWS"
+                              android:textColor="#09111B"
+                              android:textSize="12sp"
+                              android:textStyle="bold" />
+
+                          <androidx.appcompat.widget.AppCompatButton
+                              android:id="@+id/modeMotion"
+                              android:layout_width="0dp"
+                              android:layout_height="match_parent"
+                              android:layout_marginStart="4dp"
+                              android:layout_weight="1"
+                              android:background="@drawable/bg_mode_off"
+                              android:text="MOTION"
+                              android:textColor="#DCE6F5"
+                              android:textSize="12sp"
+                              android:textStyle="bold" />
+                      </LinearLayout>
+
+                      <androidx.appcompat.widget.AppCompatButton
+                          android:id="@+id/btnYoutube"
+                          android:layout_width="match_parent"
+                          android:layout_height="50dp"
+                          android:layout_marginBottom="8dp"
+                          android:background="@drawable/bg_key_btn"
+                          android:text="▶ YouTube"
+                          android:textColor="#FF4D4D"
+                          android:textSize="15sp"
+                          android:textStyle="bold" />
+
+                      <androidx.appcompat.widget.AppCompatButton
+                          android:id="@+id/btnCustom"
+                          android:layout_width="match_parent"
+                          android:layout_height="50dp"
+                          android:background="@drawable/bg_light_btn"
+                          android:text="زر مخصص (من الإعدادات)"
+                          android:textColor="#111827"
+                          android:textSize="14sp"
+                          android:textStyle="bold" />
+                  </LinearLayout>
+
+                  <androidx.appcompat.widget.AppCompatButton
+                      android:id="@+id/btnSmart"
+                      android:layout_width="match_parent"
+                      android:layout_height="50dp"
+                      android:layout_marginTop="12dp"
+                      android:background="@drawable/bg_light_btn"
+                      android:text="🎙 ذكي"
+                      android:textColor="#0F172A"
+                      android:textStyle="bold" />
+              </LinearLayout>
+          </ScrollView>
+          EOF
+
+          cat << 'EOF' > app/src/main/java/com/stickremote/app/MainActivity.kt
+          package com.stickremote.app
+
+          import android.content.Intent
+          import android.hardware.Sensor
+          import android.hardware.SensorEvent
+          import android.hardware.SensorEventListener
+          import android.hardware.SensorManager
+          import android.os.Bundle
+          import android.speech.RecognizerIntent
+          import android.view.View
+          import android.widget.Button
+          import android.widget.TextView
+          import android.widget.Toast
+          import androidx.activity.result.contract.ActivityResultContracts
+          import androidx.appcompat.app.AppCompatActivity
+          import java.util.Locale
+
+          class MainActivity : AppCompatActivity(), SensorEventListener {
+              private lateinit var sensorManager: SensorManager
+              private var motionEnabled = false
+              private var lastMotionTime = 0L
+
+              private val voiceLauncher = registerForActivityResult(
+                  ActivityResultContracts.StartActivityForResult()
+              ) { res ->
+                  val spoken = res.data?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)?.firstOrNull()
+                  if (!spoken.isNullOrBlank()) {
+                      Toast.makeText(this, "أمر ذكي: $spoken", Toast.LENGTH_LONG).show()
+                  }
+              }
+
+              override fun onCreate(savedInstanceState: Bundle?) {
+                  super.onCreate(savedInstanceState)
+                  setContentView(R.layout.activity_main)
+                  sensorManager = getSystemService(SENSOR_SERVICE) as SensorManager
+
+                  val dpadBox = findViewById<View>(R.id.dpadBox)
+                  val touchpad = findViewById<TextView>(R.id.touchpadView)
+                  val modeTouch = findViewById<Button>(R.id.modeTouch)
+                  val modeArrows = findViewById<Button>(R.id.modeArrows)
+                  val modeMotion = findViewById<Button>(R.id.modeMotion)
+
+                  fun setMode(mode: String) {
+                      motionEnabled = (mode == "MOTION")
+                      if (motionEnabled) {
+                          sensorManager.getDefaultSensor(Sensor.TYPE_ACCELEROMETER)?.also {
+                              sensorManager.registerListener(this, it, SensorManager.SENSOR_DELAY_GAME)
+                          }
+                      } else {
+                          sensorManager.unregisterListener(this)
+                      }
+                      dpadBox.visibility = if (mode == "TOUCH") View.GONE else View.VISIBLE
+                      touchpad.visibility = if (mode == "TOUCH") View.VISIBLE else View.GONE
+                      modeTouch.setBackgroundResource(if (mode == "TOUCH") R.drawable.bg_mode_on else R.drawable.bg_mode_off)
+                      modeArrows.setBackgroundResource(if (mode == "ARROWS") R.drawable.bg_mode_on else R.drawable.bg_mode_off)
+                      modeMotion.setBackgroundResource(if (mode == "MOTION") R.drawable.bg_mode_on else R.drawable.bg_mode_off)
+                  }
+
+                  modeArrows.setOnClickListener { setMode("ARROWS") }
+                  modeTouch.setOnClickListener { setMode("TOUCH") }
+                  modeMotion.setOnClickListener { setMode("MOTION") }
+
+                  findViewById<Button>(R.id.btnSmart).setOnClickListener {
+                      val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
+                          putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+                          putExtra(RecognizerIntent.EXTRA_LANGUAGE, Locale("ar", "EG"))
+                      }
+                      runCatching { voiceLauncher.launch(intent) }
+                  }
+
+                  listOf(
+                      R.id.btnPower, R.id.btnUp, R.id.btnDown, R.id.btnLeft, R.id.btnRight,
+                      R.id.btnOk, R.id.btnYoutube, R.id.btnCustom
+                  ).forEach { id ->
+                      findViewById<View>(id).setOnClickListener {
+                          Toast.makeText(this, "إرسال أمر", Toast.LENGTH_SHORT).show()
+                      }
+                  }
+              }
+
+              override fun onSensorChanged(event: SensorEvent?) {
+                  if (!motionEnabled || event == null) return
+                  val now = System.currentTimeMillis()
+                  if (now - lastMotionTime < 350) return
+                  if (kotlin.math.abs(event.values[0]) > 4.2f || kotlin.math.abs(event.values[1]) > 4.2f) {
+                      lastMotionTime = now
+                      findViewById<TextView>(R.id.touchpadView).text =
+                          "إيماءة: X=${"%.1f".format(event.values[0])} Y=${"%.1f".format(event.values[1])}"
+                  }
+              }
+
+              override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) = Unit
+              override fun onPause() {
+                  super.onPause()
+                  sensorManager.unregisterListener(this)
+              }
+          }
+          EOF
+
+      - name: Install Gradle & build Debug APK
+        run: |
+          set -e
+          gradle wrapper --gradle-version 8.7 --distribution-type bin
+          chmod +x gradlew
+          ./gradlew assembleDebug --stacktrace
+          ls -la app/build/outputs/apk/debug/
+
+      - name: Upload APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: stick-remote-apk
+          path: app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+
+      - name: Publish APK to GitHub Release
+        run: |
+          set -e
+          APK_PATH=$(ls app/build/outputs/apk/debug/*.apk | head -n 1)
+          TAG="v1.1.0-${GITHUB_RUN_NUMBER}"
+          gh release create "$TAG" "$APK_PATH" --title "Stick Remote $TAG" --notes "Signed debug APK"
+        env:
+          GH_TOKEN: ${{ github.token }}
